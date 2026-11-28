@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----------------------------------------------------------------------------
-Third-party components keep their own licenses:
-
-- skin/i18n/agy-i18n-runtime.js and skin/i18n/zh-CN.json come from
-  antigravity-chinese (MIT), see skin/i18n/LICENSE-antigravity-chinese.txt.
-- skin/fonts/Bangers-Regular.ttf: SIL Open Font License 1.1,
-  see skin/fonts/OFL-Bangers.txt.
-- skin/fonts/VerseInkCJK.woff is a subset of ZCOOL QingKe HuangYou:
-  SIL Open Font License 1.1, see skin/fonts/OFL-ZCOOL-QingKe-HuangYou.txt.
