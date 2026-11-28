@@ -1,0 +1,721 @@
+/*
+ * Verse Ink · 纵横墨稿 —— Antigravity 美式漫画风皮肤
+ * 灵感来自《蜘蛛侠：纵横宇宙》系列的漫画印刷质感：网点、套色错位、粗墨线、旁白框、拟声词。
+ * 粉丝自制，与 Sony、Marvel、Google 均无关联；不含任何官方角色、Logo 或画面素材。
+ *
+ * 结构：
+ *   1. 色板（深色「夜巡」/ 浅色「纸印」）+ 宿主 CSS 变量映射
+ *   2. 全局：网点叠层、选区、焦点环、滚动条
+ *   3. 外壳：标题栏、侧栏
+ *   4. 输入区：输入框、发送按钮、模型/权限选择
+ *   5. 对话：用户气泡、回答正文（标题、代码、表格、引用、提示框）
+ *   6. 卡片与浮层：产物卡片、菜单、对话框、提示
+ *   7. 首页：喷漆背景、悬浮标题
+ *   8. 拟声词爆炸、动画、减少动态
+ *
+ * 所有规则都挂在 :root[data-verse-ink] 下，卸载时移除该属性即可完全还原。
+ */
+
+/* ============ 1. 色板 ============ */
+
+:root[data-verse-ink],
+:root[data-verse-ink] body {
+  /* 深色「夜巡」：午夜布鲁克林，墨黑 + 霓虹 CMYK */
+  --vi-ink: #07060d;
+  --vi-bg: #0e0c18;
+  --vi-bg-2: #0a0913;
+  --vi-panel: #1a1630;
+  --vi-panel-2: #241e42;
+  --vi-line: #3d356b;
+  --vi-paper: #fffdf4;
+  --vi-paper-ink: #12100e;
+  --vi-text: #f3eee2;
+  --vi-text-2: #cfc8da;
+  --vi-text-3: #9a92b0;
+  --vi-red: #ff2d4b;
+  --vi-magenta: #ff3ea5;
+  --vi-cyan: #22d3ff;
+  --vi-yellow: #ffe14d;
+  --vi-green: #3ee08f;
+
+  --vi-drop: #000;
+  --vi-ring-strong: #f3eee2;
+  --vi-panel-ring: #3d356b;
+  --vi-code-bg: #0b0a14;
+  --vi-code-ring: #3d356b;
+  --vi-code-drop: #1f8fb0;
+  --vi-code-inline-bg: #241e42;
+  --vi-code-inline: #ffe14d;
+  --vi-marker: rgba(255, 225, 77, .13);
+  --vi-marker-strong: rgba(255, 45, 75, .42);
+  --vi-label: #ffe14d;
+  --vi-strip-4: #ff2d4b;
+  --vi-th-bg: #2b2450;
+  --vi-th-text: #ffe14d;
+  --vi-hatch: rgba(255, 255, 255, .06);
+  --vi-dot-a: rgba(255, 62, 165, .24);
+  --vi-dot-b: rgba(34, 211, 255, .18);
+  --vi-spray-a: rgba(255, 62, 165, .30);
+  --vi-spray-b: rgba(34, 211, 255, .24);
+  --vi-spray-c: rgba(255, 225, 77, .14);
+
+  --vi-display: "Verse Ink Display", "Bangers", Impact, "Arial Black", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+
+  /* 宿主（shadcn 风格）变量映射 */
+  color-scheme: dark !important;
+  --background: var(--vi-bg) !important;
+  --content: #100d1c !important;
+  --shell: var(--vi-bg) !important;
+  --body-background: var(--vi-bg) !important;
+  --sidebar: var(--vi-bg-2) !important;
+  --sidebar-muted: rgba(255, 255, 255, .05) !important;
+  --sidebar-secondary: rgba(255, 45, 75, .16) !important;
+  --card: var(--vi-panel) !important;
+  --card-border: var(--vi-line) !important;
+  --border: #2c2650 !important;
+  --secondary: var(--vi-panel-2) !important;
+  --muted: var(--vi-panel) !important;
+  --foreground: var(--vi-text) !important;
+  --secondary-foreground: var(--vi-text-2) !important;
+  --muted-foreground: var(--vi-text-3) !important;
+  --placeholder: #6f6890 !important;
+  --primary: var(--vi-red) !important;
+  --primary-foreground: #fff !important;
+  --link: var(--vi-cyan) !important;
+  --error: #ff4d5e !important;
+  --warning: var(--vi-yellow) !important;
+  --success: var(--vi-green) !important;
+  --scrim: rgba(7, 6, 13, .8) !important;
+  --popover: var(--vi-panel) !important;
+  --popover-foreground: var(--vi-text) !important;
+  --accent: var(--vi-panel-2) !important;
+  --accent-foreground: var(--vi-text) !important;
+  --input: var(--vi-line) !important;
+  --ring: var(--vi-cyan) !important;
+}
+
+/* 浅色「纸印」：泛黄新闻纸 + 经典四色印刷 */
+:root[data-verse-ink][data-verse-ink-theme="light"],
+:root[data-verse-ink][data-verse-ink-theme="light"] body {
+  --vi-ink: #14110f;
+  --vi-bg: #f4ecd6;
+  --vi-bg-2: #eadfc2;
+  --vi-panel: #fffbf0;
+  --vi-panel-2: #f6edd5;
+  --vi-line: #14110f;
+  --vi-text: #17130f;
+  --vi-text-2: #3d352c;
+  --vi-text-3: #6e6253;
+  --vi-red: #e0182f;
+  --vi-magenta: #e6007e;
+  --vi-cyan: #009fe3;
+  --vi-yellow: #ffd400;
+  --vi-green: #1e8e4e;
+
+  --vi-drop: #14110f;
+  --vi-ring-strong: #14110f;
+  --vi-panel-ring: #14110f;
+  --vi-code-bg: #fffaf0;
+  --vi-code-ring: #14110f;
+  --vi-code-drop: #009fe3;
+  --vi-code-inline-bg: #fff1b8;
+  --vi-code-inline: #b5121f;
+  --vi-marker: rgba(255, 212, 0, .42);
+  --vi-marker-strong: rgba(255, 212, 0, .7);
+  --vi-label: #e0182f;
+  --vi-strip-4: #14110f;
+  --vi-th-bg: #ffd400;
+  --vi-th-text: #14110f;
+  --vi-hatch: rgba(20, 17, 15, .09);
+  --vi-dot-a: rgba(230, 0, 126, .2);
+  --vi-dot-b: rgba(0, 159, 227, .18);
+  --vi-spray-a: rgba(230, 0, 126, .16);
+  --vi-spray-b: rgba(0, 159, 227, .15);
+  --vi-spray-c: rgba(255, 212, 0, .30);
+
+  color-scheme: light !important;
+  --background: var(--vi-bg) !important;
+  --content: #f7f0de !important;
+  --shell: var(--vi-bg) !important;
+  --body-background: var(--vi-bg) !important;
+  --sidebar: var(--vi-bg-2) !important;
+  --sidebar-muted: rgba(20, 17, 15, .06) !important;
+  --sidebar-secondary: rgba(224, 24, 47, .13) !important;
+  --card: var(--vi-panel) !important;
+  --card-border: var(--vi-ink) !important;
+  --border: rgba(20, 17, 15, .22) !important;
+  --secondary: #efe5cb !important;
+  --muted: #efe5cb !important;
+  --foreground: var(--vi-text) !important;
+  --secondary-foreground: var(--vi-text-2) !important;
+  --muted-foreground: var(--vi-text-3) !important;
+  --placeholder: #8c7f6d !important;
+  --primary: var(--vi-red) !important;
+  --primary-foreground: #fff !important;
+  --link: #0068a8 !important;
+  --error: #c8102e !important;
+  --warning: #a87800 !important;
+  --success: var(--vi-green) !important;
+  --scrim: rgba(20, 17, 15, .4) !important;
+  --popover: var(--vi-panel) !important;
+  --popover-foreground: var(--vi-text) !important;
+  --accent: #efe5cb !important;
+  --accent-foreground: var(--vi-text) !important;
+  --input: var(--vi-ink) !important;
+  --ring: var(--vi-cyan) !important;
+}
+
+/* ============ 2. 全局 ============ */
+
+/* 网点叠层：只铺在画面四周，像印刷纸的边缘网点，中间阅读区保持干净 */
+:root[data-verse-ink] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, var(--vi-dot-a) 0 1.15px, transparent 1.65px),
+    radial-gradient(circle, var(--vi-dot-b) 0 1.15px, transparent 1.65px);
+  background-size: 8px 8px, 8px 8px;
+  background-position: 0 0, 4px 4px;
+  -webkit-mask-image: radial-gradient(120% 92% at 56% 46%, transparent 44%, #000 96%);
+  mask-image: radial-gradient(120% 92% at 56% 46%, transparent 44%, #000 96%);
+}
+:root[data-verse-ink][data-verse-ink-halftone="off"] body::after { content: none; }
+
+:root[data-verse-ink] ::selection {
+  background: var(--vi-yellow);
+  color: var(--vi-paper-ink);
+}
+
+:root[data-verse-ink] :is(button, [role="button"], a, [role="menuitem"], [role="option"], [role="tab"]):focus-visible {
+  outline: 2px solid var(--vi-cyan) !important;
+  outline-offset: 2px !important;
+}
+
+:root[data-verse-ink] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-verse-ink] ::-webkit-scrollbar-track { background: transparent; }
+:root[data-verse-ink] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--vi-red) 62%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 0;
+}
+:root[data-verse-ink] ::-webkit-scrollbar-thumb:hover { background-color: var(--vi-red); }
+:root[data-verse-ink] [data-testid="overlay-scrollbar-thumb"] {
+  background: color-mix(in srgb, var(--vi-red) 70%, transparent) !important;
+  border-radius: 0 !important;
+}
+
+/* ============ 3. 外壳 ============ */
+
+/* 标题栏底部的 CMYK 套准色条 */
+:root[data-verse-ink] [data-testid="title-menu-bar"] {
+  background-image: linear-gradient(90deg,
+    var(--vi-cyan) 0 25%, var(--vi-magenta) 25% 50%,
+    var(--vi-yellow) 50% 75%, var(--vi-strip-4) 75% 100%) !important;
+  background-size: 100% 3px !important;
+  background-position: 0 100% !important;
+  background-repeat: no-repeat !important;
+}
+:root[data-verse-ink] [data-testid="title-menu-bar-item"]:first-child {
+  font-family: var(--vi-display) !important;
+  font-size: 15px !important;
+  letter-spacing: .06em !important;
+  color: var(--vi-label) !important;
+  text-shadow: 1.5px 1.5px 0 var(--vi-drop);
+}
+
+/* 侧栏分组标题：漫画字 + 大字距 */
+:root[data-verse-ink] :is([data-testid="section-header"], [data-testid="pinned-section-header"]) {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase;
+  color: var(--vi-label) !important;
+}
+:root[data-verse-ink] :is([data-testid="section-header"], [data-testid="pinned-section-header"]) * {
+  font-family: inherit !important;
+  color: inherit !important;
+}
+:root[data-verse-ink] [data-testid="project-header"] {
+  font-weight: 700 !important;
+}
+
+/* 会话行：悬停时像被荧光笔划过 */
+:root[data-verse-ink] :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row) {
+  border-radius: 3px !important;
+  transition: transform .12s ease, background-color .1s ease !important;
+}
+:root[data-verse-ink] :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row):hover {
+  background-image: linear-gradient(100deg, transparent 0 1.5%, var(--vi-marker) 1.5% 97%, transparent 97%) !important;
+  transform: translateX(2px);
+}
+:root[data-verse-ink] :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row):is([aria-current="page"], [aria-selected="true"], [data-active="true"], [data-selected="true"], [data-state="active"]) {
+  box-shadow: inset 3px 0 0 var(--vi-red) !important;
+}
+
+/* 新建会话：黄色漫画按钮 */
+:root[data-verse-ink] :is([data-testid="new-conversation-button"], [data-testid="app-icon-new-conversation-button"]) {
+  background: var(--vi-yellow) !important;
+  color: var(--vi-paper-ink) !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 2px var(--vi-ink), 3px 3px 0 2px var(--vi-red) !important;
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .06em !important;
+  transition: transform .1s ease, box-shadow .1s ease !important;
+}
+:root[data-verse-ink] :is([data-testid="new-conversation-button"], [data-testid="app-icon-new-conversation-button"]) * {
+  color: inherit !important;
+  font-family: inherit !important;
+}
+:root[data-verse-ink] :is([data-testid="new-conversation-button"], [data-testid="app-icon-new-conversation-button"]):hover {
+  transform: translate(-1px, -1px) rotate(-1deg);
+  box-shadow: 0 0 0 2px var(--vi-ink), 5px 5px 0 2px var(--vi-red) !important;
+}
+:root[data-verse-ink] :is([data-testid="new-conversation-button"], [data-testid="app-icon-new-conversation-button"]):active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 2px var(--vi-ink), 1px 1px 0 2px var(--vi-red) !important;
+}
+
+/* ============ 4. 输入区 ============ */
+
+/* 输入框 = 主角分镜格：粗白/墨描边 + 红色硬投影 */
+:root[data-verse-ink] :is(.surface-composer-card, [data-testid="agent-input-box"]:not(.surface-composer-card [data-testid="agent-input-box"])) {
+  background-color: var(--vi-panel) !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 0 2.5px var(--vi-ring-strong), 6px 6px 0 2.5px var(--vi-red) !important;
+  transition: box-shadow .16s ease !important;
+}
+/* 聚焦时：投影错位成青 + 品红，像两块色版没对齐 */
+:root[data-verse-ink] :is(.surface-composer-card, [data-testid="agent-input-box"]:not(.surface-composer-card [data-testid="agent-input-box"])):focus-within {
+  box-shadow: 0 0 0 2.5px var(--vi-ring-strong), 6px 6px 0 2.5px var(--vi-cyan), -4px -3px 0 2.5px var(--vi-magenta) !important;
+  animation: vi-register .32s steps(2) 1;
+}
+
+/* 发送：红色圆形按钮，悬停时套色错位 */
+:root[data-verse-ink] [data-testid="send-button"] {
+  border: 0 !important;
+  border-radius: 999px !important;
+  transition: transform .1s ease, box-shadow .1s ease, background-color .1s ease !important;
+}
+:root[data-verse-ink] [data-testid="send-button"]:not(:disabled) {
+  background: var(--vi-red) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 2px var(--vi-ink), 3px 3px 0 2px var(--vi-drop) !important;
+}
+:root[data-verse-ink] [data-testid="send-button"]:not(:disabled) * { color: inherit !important; }
+:root[data-verse-ink] [data-testid="send-button"]:not(:disabled):hover {
+  transform: translate(-1px, -1px) scale(1.07);
+  box-shadow: 0 0 0 2px var(--vi-ink), 4px 4px 0 2px var(--vi-cyan), -3px -2px 0 2px var(--vi-magenta) !important;
+  animation: vi-jitter .4s steps(2) infinite;
+}
+:root[data-verse-ink] [data-testid="send-button"]:not(:disabled):active {
+  transform: translate(2px, 2px) scale(.95);
+  box-shadow: 0 0 0 2px var(--vi-ink) !important;
+  animation: none;
+}
+:root[data-verse-ink] [data-testid="send-button"]:disabled {
+  background-color: var(--vi-panel-2) !important;
+  background-image: repeating-linear-gradient(-45deg, var(--vi-hatch) 0 2px, transparent 2px 5px) !important;
+  box-shadow: 0 0 0 2px var(--vi-line) !important;
+}
+/* 停止：黄色警示 */
+:root[data-verse-ink] [data-testid="input-cancel-button"] {
+  background: var(--vi-yellow) !important;
+  color: var(--vi-paper-ink) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 0 2px var(--vi-ink), 3px 3px 0 2px var(--vi-drop) !important;
+}
+:root[data-verse-ink] [data-testid="input-cancel-button"] * { color: inherit !important; }
+
+/* 模型 / 权限选择：漫画字标签 */
+:root[data-verse-ink] :is([data-testid="model-selector-trigger"], [data-testid="permissions-selector-trigger"]) {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  font-size: 13.5px !important;
+  letter-spacing: .05em !important;
+  border-radius: 3px !important;
+}
+:root[data-verse-ink] :is([data-testid="model-selector-trigger"], [data-testid="permissions-selector-trigger"]) :is(span, div, p) {
+  font-family: inherit !important;
+  font-weight: inherit !important;
+}
+:root[data-verse-ink] :is([data-testid="model-selector-trigger"], [data-testid="permissions-selector-trigger"]):hover {
+  background-color: var(--vi-marker) !important;
+  color: var(--vi-text) !important;
+}
+
+/* ============ 5. 对话 ============ */
+
+/* 用户消息 = 白色对白气泡（右下角收尖，像气泡尾巴） */
+:root[data-verse-ink] :is([data-testid="user-message-bubble"], .agy-user-bubble) {
+  --foreground: var(--vi-paper-ink) !important;
+  --secondary-foreground: #3a332b !important;
+  --muted-foreground: #5d5347 !important;
+  --border: rgba(18, 16, 14, .2) !important;
+  --link: #0068a8 !important;
+  --card: #f3ead2 !important;
+  --secondary: #efe4c8 !important;
+  --muted: #efe4c8 !important;
+  background: var(--vi-paper) !important;
+  color: var(--vi-paper-ink) !important;
+  border: 0 !important;
+  border-radius: 18px 18px 3px 18px !important;
+  box-shadow: 0 0 0 2.5px var(--vi-ink), 5px 5px 0 2.5px var(--vi-red) !important;
+  font-weight: 500;
+}
+
+/* 回答正文 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(h1, h2, h3) {
+  display: table;
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .04em !important;
+  line-height: 1.12 !important;
+  padding: .14em .55em .08em !important;
+  margin: 1.15em 0 .65em !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: var(--vi-yellow) !important;
+  color: var(--vi-paper-ink) !important;
+  box-shadow: 0 0 0 2px var(--vi-ink), 3px 3px 0 2px var(--vi-drop) !important;
+  transform: rotate(-.6deg);
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) h1 {
+  font-size: 1.75em !important;
+  background: var(--vi-red) !important;
+  color: #fff !important;
+  text-shadow: 2px 2px 0 var(--vi-ink);
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) h2 {
+  font-size: 1.38em !important;
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) h3 {
+  font-size: 1.14em !important;
+  background: var(--vi-cyan) !important;
+  transform: rotate(.5deg);
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(h4, h5, h6) {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .06em !important;
+  color: var(--vi-label) !important;
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(h1, h2, h3, h4, h5, h6) * {
+  font-family: inherit !important;
+  color: inherit !important;
+}
+
+/* 加粗 = 荧光笔；强调 = 青色 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(strong, b) {
+  background-image: linear-gradient(transparent 60%, var(--vi-marker-strong) 60%, var(--vi-marker-strong) 94%, transparent 94%);
+  font-weight: 700;
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) em {
+  color: var(--vi-cyan);
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) a {
+  color: var(--link) !important;
+  text-decoration: underline 2px var(--vi-magenta) !important;
+  text-underline-offset: 3px;
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) a:hover {
+  background: var(--vi-yellow);
+  color: var(--vi-paper-ink) !important;
+  text-decoration-color: transparent !important;
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) li::marker {
+  color: var(--vi-red);
+  font-weight: 700;
+}
+
+/* 引用 = 旁白框 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) blockquote {
+  margin: .9em 0 !important;
+  padding: .6em .95em .6em 1.15em !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: var(--vi-panel-2) !important;
+  color: var(--vi-text) !important;
+  font-style: normal !important;
+  box-shadow: inset 6px 0 0 var(--vi-yellow), 0 0 0 2px var(--vi-ink), 4px 4px 0 2px var(--vi-drop) !important;
+}
+
+/* 行内代码 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :not(pre) > code {
+  background: var(--vi-code-inline-bg) !important;
+  color: var(--vi-code-inline) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  padding: .08em .4em !important;
+  box-shadow: 0 0 0 1.5px var(--vi-line);
+}
+
+/* 代码块 = 分镜格 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(.code-block, pre:not(.code-block pre)) {
+  background-color: var(--vi-code-bg) !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 2px var(--vi-code-ring), 5px 5px 0 2px var(--vi-code-drop) !important;
+}
+
+/* 表格 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--vi-ink), 4px 4px 0 2px var(--vi-drop);
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) th {
+  background: var(--vi-th-bg) !important;
+  color: var(--vi-th-text) !important;
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(th, td) {
+  border-color: var(--vi-line) !important;
+}
+
+/* 分割线 = 一排红色网点 */
+:root[data-verse-ink] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) hr {
+  border: 0 !important;
+  height: 8px !important;
+  margin: 1.4em 0 !important;
+  background: radial-gradient(circle, var(--vi-red) 0 1.7px, transparent 2.1px) 0 50% / 10px 8px repeat-x !important;
+}
+
+/* GitHub 风格提示框 = 彩色旁白框 */
+:root[data-verse-ink] .markdown-alert {
+  --vi-alert: var(--vi-cyan);
+  border: 0 !important;
+  border-radius: 3px !important;
+  background: var(--vi-panel) !important;
+  box-shadow: inset 6px 0 0 var(--vi-alert), 0 0 0 2px var(--vi-ink), 4px 4px 0 2px var(--vi-drop) !important;
+}
+:root[data-verse-ink] .markdown-alert.markdown-alert-tip { --vi-alert: var(--vi-green); }
+:root[data-verse-ink] .markdown-alert.markdown-alert-important { --vi-alert: var(--vi-magenta); }
+:root[data-verse-ink] .markdown-alert.markdown-alert-warning { --vi-alert: var(--vi-yellow); }
+:root[data-verse-ink] .markdown-alert.markdown-alert-caution { --vi-alert: var(--vi-red); }
+:root[data-verse-ink] .markdown-alert > .markdown-alert-title {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase;
+  color: var(--vi-alert) !important;
+}
+
+/* 思考 / 工具步骤折叠标题 */
+:root[data-verse-ink] :is([data-testid="thinking-collapsible-trigger"], [data-testid="worked-for-collapsible"], [data-testid="tool-group-collapsible"]) {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .06em !important;
+  color: var(--vi-cyan) !important;
+}
+:root[data-verse-ink] :is([data-testid="thinking-collapsible-trigger"], [data-testid="worked-for-collapsible"], [data-testid="tool-group-collapsible"]):hover {
+  color: var(--vi-text) !important;
+  text-shadow: -1.5px 0 0 var(--vi-magenta), 1.5px 0 0 var(--vi-cyan);
+}
+
+/* 运行中指示：套色抖动 */
+:root[data-verse-ink] [data-testid="status-loading-spinner"] {
+  animation: vi-glitch-filter 1s steps(2) infinite;
+}
+
+/* ============ 6. 卡片与浮层 ============ */
+
+:root[data-verse-ink] :is([data-testid="artifact-card"], [data-testid="bubble-artifact-card"], [data-testid="changed-files-card"], [data-testid="step-plan"], [data-testid="queued-messages-card"], .agy-card, .agy-callout, .agy-tip-card) {
+  background-color: var(--vi-panel) !important;
+  border-color: transparent !important;
+  border-radius: 5px !important;
+  box-shadow: 0 0 0 2px var(--vi-panel-ring), 4px 4px 0 2px var(--vi-drop) !important;
+  transition: transform .12s ease, box-shadow .12s ease !important;
+}
+:root[data-verse-ink] :is([data-testid="artifact-card"], [data-testid="bubble-artifact-card"]):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 0 0 0 2px var(--vi-red), 6px 6px 0 2px var(--vi-drop) !important;
+}
+:root[data-verse-ink] [data-testid="artifact-card-header"] {
+  background-image: repeating-linear-gradient(-45deg, var(--vi-hatch) 0 1px, transparent 1px 6px) !important;
+}
+
+/* 菜单、下拉、弹窗：去掉毛玻璃，换成实色分镜格 */
+:root[data-verse-ink] :is(.agy-overlay, .agy-fastpick, .agy-dialog, .agy-sheet, [role="dialog"], [role="menu"], [role="listbox"], [data-testid="model-selector-panel"], [data-testid="context-menu-popup"], [data-testid="context-menu-submenu-popup"], [data-testid="slash-command-menu"], [data-testid="permissions-menu"]) {
+  background-color: var(--vi-panel) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 0 2px var(--vi-ring-strong), 6px 6px 0 2px var(--vi-drop) !important;
+}
+:root[data-verse-ink] :is(.agy-overlay-item, [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+  border-radius: 3px !important;
+}
+:root[data-verse-ink] :is(.agy-overlay-item, [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):is(:hover, [data-highlighted]) {
+  background: var(--vi-red) !important;
+  color: #fff !important;
+}
+:root[data-verse-ink] :is(.agy-overlay-item, [role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):is(:hover, [data-highlighted]) * {
+  color: inherit !important;
+}
+:root[data-verse-ink] :is(.agy-dialog, [role="dialog"]) :is(h1, h2, [data-dialog-title]) {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .05em !important;
+}
+
+/* 提示条 = 黄色旁白 */
+:root[data-verse-ink] .agy-toast {
+  --foreground: var(--vi-paper-ink) !important;
+  --secondary-foreground: #3a332b !important;
+  --muted-foreground: #5d5347 !important;
+  background: var(--vi-yellow) !important;
+  color: var(--vi-paper-ink) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  box-shadow: 0 0 0 2px var(--vi-ink), 5px 5px 0 2px var(--vi-drop) !important;
+}
+
+/* 悬停提示 = 墨底黄字小标签 */
+:root[data-verse-ink] [role="tooltip"] {
+  background: var(--vi-ink) !important;
+  color: var(--vi-yellow) !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: 2px 2px 0 var(--vi-red) !important;
+  font-weight: 600 !important;
+  letter-spacing: .02em;
+}
+
+/* ============ 7. 首页 ============ */
+
+/* 喷漆色块 + 网点，像街头涂鸦墙 */
+:root[data-verse-ink] .agy-home {
+  background-image:
+    radial-gradient(closest-side at 16% 26%, var(--vi-spray-a), transparent),
+    radial-gradient(closest-side at 84% 20%, var(--vi-spray-b), transparent),
+    radial-gradient(closest-side at 72% 86%, var(--vi-spray-c), transparent),
+    radial-gradient(circle, var(--vi-dot-a) 0 1.2px, transparent 1.7px) !important;
+  background-size: 62% 70%, 52% 62%, 56% 60%, 9px 9px !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat !important;
+  background-position: 0 0, 100% 0, 90% 100%, 0 0 !important;
+}
+
+/* 首页问候语：反重力悬浮 + 套色错位大字 */
+:root[data-verse-ink] [data-testid="home-greeting"] {
+  font-family: var(--vi-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .03em !important;
+  color: var(--vi-text) !important;
+  /* 偏移量用 em，标题大字错位明显，小字只轻微错位，保证可读 */
+  text-shadow: -.055em -.018em 0 var(--vi-cyan), .055em .018em 0 var(--vi-magenta), .1em .1em 0 var(--vi-drop);
+  animation: vi-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+:root[data-verse-ink] [data-testid="home-greeting"] :is(h1, h2, h3, p, span, div) {
+  font-family: inherit !important;
+  font-weight: 400 !important;
+}
+:root[data-verse-ink] [data-testid="home-greeting"] :is(h1, h2, .home-greeting-title) {
+  font-size: clamp(34px, 4.4vw, 60px) !important;
+  line-height: 1.05 !important;
+}
+:root[data-verse-ink] [data-testid="home-greeting"] p {
+  text-shadow: none;
+  color: var(--vi-text-2) !important;
+}
+:root[data-verse-ink] [data-testid="home-greeting"] svg {
+  color: var(--vi-red) !important;
+  filter: drop-shadow(-2px 0 0 var(--vi-cyan)) drop-shadow(2px 0 0 var(--vi-magenta));
+}
+
+/* ============ 8. 拟声词、动画 ============ */
+
+:root[data-verse-ink] .vi-burst {
+  position: fixed;
+  z-index: 2147483600;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: 18px 26px;
+  transform: translate(-50%, -100%) rotate(var(--vi-rot, -8deg));
+  animation: vi-burst-pop .82s steps(10) forwards;
+}
+:root[data-verse-ink] .vi-burst::before,
+:root[data-verse-ink] .vi-burst::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(50.0% 0.0%,58.4% 16.0%,73.2% 5.7%,72.5% 24.6%,91.1% 21.6%,80.9% 38.3%,99.6% 44.0%,86.7% 54.5%,96.8% 67.7%,79.6% 70.5%,83.2% 87.4%,66.3% 81.0%,62.0% 98.5%,50.0% 84.0%,38.0% 98.5%,34.7% 79.2%,16.8% 87.4%,19.5% 71.0%,3.2% 67.7%,14.3% 54.3%,0.4% 44.0%,17.3% 37.6%,8.9% 21.6%,27.5% 24.6%,26.8% 5.7%,42.1% 18.0%);
+}
+:root[data-verse-ink] .vi-burst::before { inset: -6px -10px; background: var(--vi-ink); }
+:root[data-verse-ink] .vi-burst::after { inset: -1px -4px; background: var(--vi-yellow); }
+:root[data-verse-ink] .vi-burst > span {
+  position: relative;
+  z-index: 1;
+  font-family: var(--vi-display);
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  color: var(--vi-red);
+  -webkit-text-stroke: 1.5px var(--vi-ink);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--vi-ink);
+}
+
+/* 「信念之跃」彩蛋：整个界面倒转一下再翻回来 */
+:root[data-verse-ink][data-verse-ink-leap] body {
+  animation: vi-leap 2.4s cubic-bezier(.6, 0, .3, 1) 1;
+}
+
+@keyframes vi-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) rotate(-.4deg); }
+}
+@keyframes vi-jitter {
+  0% { translate: 0 0; }
+  50% { translate: 1px -1px; }
+  100% { translate: -1px 0; }
+}
+@keyframes vi-register {
+  0% { translate: 2px -1px; }
+  100% { translate: 0 0; }
+}
+@keyframes vi-glitch-filter {
+  0% { filter: drop-shadow(1.5px 0 0 var(--vi-magenta)) drop-shadow(-1.5px 0 0 var(--vi-cyan)); }
+  100% { filter: drop-shadow(-1.5px 0 0 var(--vi-magenta)) drop-shadow(1.5px 0 0 var(--vi-cyan)); }
+}
+@keyframes vi-burst-pop {
+  0% { transform: translate(-50%, -100%) scale(.2) rotate(var(--vi-rot, -8deg)); opacity: 0; }
+  14% { transform: translate(-50%, -100%) scale(1.25) rotate(var(--vi-rot, -8deg)); opacity: 1; }
+  30% { transform: translate(-50%, -100%) scale(1) rotate(var(--vi-rot, -8deg)); opacity: 1; }
+  75% { transform: translate(-50%, -118%) scale(1.02) rotate(var(--vi-rot, -8deg)); opacity: 1; }
+  100% { transform: translate(-50%, -135%) scale(1.06) rotate(var(--vi-rot, -8deg)); opacity: 0; }
+}
+@keyframes vi-leap {
+  0% { transform: none; }
+  35%, 65% { transform: rotate(180deg) scale(.92); }
+  100% { transform: none; }
+}
+
+/* 系统开启「减少动态效果」时，关掉所有装饰动画 */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-verse-ink] :is([data-testid="home-greeting"], [data-testid="status-loading-spinner"], [data-testid="send-button"], .surface-composer-card, [data-testid="agent-input-box"], body) {
+    animation: none !important;
+  }
+  :root[data-verse-ink] .vi-burst { display: none !important; }
+}
+:root[data-verse-ink][data-verse-ink-motion="off"] :is([data-testid="home-greeting"], [data-testid="status-loading-spinner"], [data-testid="send-button"], .surface-composer-card, [data-testid="agent-input-box"], body) {
+  animation: none !important;
+}
+:root[data-verse-ink][data-verse-ink-motion="off"] .vi-burst { display: none !important; }

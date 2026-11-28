@@ -1,0 +1,17 @@
+{
+  "name": "verse-ink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Comic-book (Spider-Verse inspired) skin with Chinese localization for Google Antigravity",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "preview": "node preview/serve.mjs",
+    "inject": "node verse-ink.mjs",
+    "watch": "node verse-ink.mjs --watch",
+    "remove": "node verse-ink.mjs --remove",
+    "probe": "node verse-ink.mjs --probe"
+  }
+}

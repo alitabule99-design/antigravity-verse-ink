@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Verse Ink 预览</title>
+<style>
+/* ---------- 仿 Antigravity 原生界面（未装皮肤时的样子） ---------- */
+:root {
+  --background: #131316; --content: #151518; --shell: #131316; --sidebar: #0f0f11;
+  --sidebar-muted: #ffffff0b; --sidebar-secondary: #ffffff14;
+  --card: #1c1c20; --card-border: #ffffff14; --border: #ffffff12;
+  --secondary: #222227; --muted: #1c1c20;
+  --foreground: #ececef; --secondary-foreground: #c2c2ca; --muted-foreground: #8b8b96; --placeholder: #63636e;
+  --primary: #669df6; --primary-foreground: #fff; --link: #8ab4f8;
+  --error: #e5534b; --warning: #f2b84b; --success: #50a37b;
+  --syn-k: #ff7ab2; --syn-s: #a5e844; --syn-f: #6bdfff; --syn-c: #7f8c98; --syn-n: #d9c97c; --code-bg: #0e0e11;
+  color-scheme: dark;
+}
+:root.pv-light {
+  --background: #f4f6f9; --content: #f7f8fa; --shell: #f4f6f9; --sidebar: #eceff4;
+  --sidebar-muted: #0f172a0b; --sidebar-secondary: #0f172a14;
+  --card: #fff; --card-border: #0f172a1f; --border: #0f172a17;
+  --secondary: #e9edf3; --muted: #eef1f6;
+  --foreground: #0f172a; --secondary-foreground: #334155; --muted-foreground: #5b6779; --placeholder: #8a94a6;
+  --primary: #2563eb; --primary-foreground: #fff; --link: #1d4ed8;
+  --syn-k: #b5121f; --syn-s: #2e7d32; --syn-f: #0055aa; --syn-c: #7a7f87; --syn-n: #8a5a00; --code-bg: #f6f7f9;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--shell); color: var(--foreground);
+  font: 14px/1.6 "Google Sans", Inter, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.agy-shell { display: flex; flex-direction: column; height: 100vh; }
+.titlebar { height: 35px; flex: none; background: var(--sidebar); border-bottom: 1px solid var(--border); }
+[data-testid="title-menu-bar"] { display: flex; align-items: center; gap: 2px; height: 100%; padding: 0 8px; }
+.agy-button { background: none; border: 0; border-radius: 6px; padding: 3px 8px; font-size: 12px; color: var(--secondary-foreground); }
+.agy-button:hover { background: var(--secondary); color: var(--foreground); }
+.layout { flex: 1; display: flex; min-height: 0; }
+
+aside[data-testid="sidebar-split"] { width: 264px; flex: none; background: var(--sidebar); border-right: 1px solid var(--border); padding: 12px 10px; overflow: auto; }
+[data-testid="new-conversation-button"] { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+[data-testid="section-header"] { font-size: 11px; font-weight: 600; color: var(--muted-foreground); padding: 10px 8px 4px; }
+[data-testid="project-header"] { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 8px; color: var(--secondary-foreground); }
+.agy-sidebar-row { display: block; padding: 5px 8px 5px 26px; border-radius: 6px; font-size: 13px; color: var(--secondary-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agy-sidebar-row:hover { background: var(--sidebar-muted); }
+.agy-sidebar-row[aria-current="page"] { background: var(--sidebar-secondary); color: var(--foreground); }
+.agy-sidebar-row .meta { float: right; font-size: 11px; color: var(--muted-foreground); }
+
+main[data-testid="main-content-body"] { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--content); position: relative; }
+[data-testid="conversation-view"] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+[data-testid="autoscroll-viewport"] { flex: 1; overflow: auto; }
+.thread { max-width: 780px; margin: 0 auto; padding: 28px 32px 40px; }
+.turn-user { display: flex; justify-content: flex-end; margin: 6px 0 18px; }
+.agy-user-bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; background: var(--secondary); border: 1px solid var(--border); }
+[data-testid="thinking-collapsible-trigger"] { background: none; border: 0; padding: 2px 6px; font-size: 12.5px; color: var(--muted-foreground); border-radius: 4px; }
+.md { margin-top: 6px; }
+.md h2 { font-size: 18px; margin: 18px 0 8px; } .md h3 { font-size: 15px; margin: 16px 0 6px; }
+.md p { margin: 8px 0; } .md ul { padding-left: 22px; margin: 8px 0; }
+.md a { color: var(--link); }
+.md :not(pre) > code { font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; background: var(--secondary); padding: 1px 5px; border-radius: 4px; }
+.md pre { font: 12.5px/1.6 "Cascadia Code", Consolas, monospace; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow: auto; }
+.k { color: var(--syn-k); } .s { color: var(--syn-s); } .f { color: var(--syn-f); } .c { color: var(--syn-c); font-style: italic; } .n { color: var(--syn-n); }
+.md blockquote { margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--border); color: var(--secondary-foreground); }
+.md table { border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.md th, .md td { border: 1px solid var(--border); padding: 5px 10px; text-align: left; }
+.md th { background: var(--secondary); }
+.md hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+.markdown-alert { padding: 8px 14px; margin: 10px 0; border-left: 3px solid var(--link); background: var(--muted); border-radius: 4px; }
+.markdown-alert-title { font-weight: 600; margin: 0 0 2px; }
+.agy-card { margin: 14px 0; border: 1px solid var(--card-border); background: var(--card); border-radius: 10px; overflow: hidden; }
+.card-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 13px; border-top: 1px solid var(--border); }
+.card-row:first-child { border-top: 0; }
+.card-head { padding: 8px 12px; font-size: 12.5px; color: var(--secondary-foreground); font-weight: 600; }
+.plus { color: var(--success); } .minus { color: var(--error); } .grow { flex: 1; }
+.file { font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+[data-testid="artifact-card"] { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 12px 0; border: 1px solid var(--card-border); border-radius: 10px; background: var(--card); }
+.art-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; background: var(--secondary); font-size: 15px; }
+.art-title { font-weight: 600; font-size: 13px; } .art-sub { font-size: 12px; color: var(--muted-foreground); }
+.status-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted-foreground); margin-top: 14px; }
+[data-testid="status-loading-spinner"] { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.composer-wrap { flex: none; padding: 10px 32px 22px; background: var(--content); }
+.composer-inner { max-width: 780px; margin: 0 auto; position: relative; }
+[data-testid="agent-input-box"] { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 10px 12px 8px; }
+.editor-wrap { position: relative; }
+.editor { min-height: 44px; outline: none; padding: 2px 4px; }
+.ph { position: absolute; left: 4px; top: 2px; color: var(--placeholder); pointer-events: none; }
+.editor:not(:empty) + .ph, .editor:focus + .ph { display: none; }
+[data-testid="input-box-bottom-toolbar"] { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.pill { background: none; border: 0; border-radius: 6px; padding: 3px 8px; font-size: 12.5px; color: var(--secondary-foreground); display: inline-flex; align-items: center; gap: 4px; }
+.pill:hover { background: var(--secondary); }
+[data-testid="send-button"] { width: 30px; height: 30px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); }
+[data-testid="send-button"]:disabled { background: var(--secondary); color: var(--muted-foreground); }
+
+[data-testid="model-selector-panel"] { position: absolute; bottom: 64px; left: 92px; width: 250px; padding: 5px; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; box-shadow: 0 16px 40px -12px #0009; z-index: 5; }
+[data-testid="model-selector-panel"][hidden] { display: none; }
+[role="option"] { display: flex; justify-content: space-between; padding: 6px 9px; border-radius: 7px; font-size: 13px; cursor: pointer; }
+[role="option"]:hover, [role="option"][data-highlighted] { background: var(--secondary); }
+.opt-sub { color: var(--muted-foreground); font-size: 11.5px; }
+
+.agy-toast { position: absolute; right: 24px; top: 16px; padding: 9px 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; font-size: 13px; z-index: 6; }
+
+.agy-home { flex: 1; display: grid; place-items: center; }
+.agy-home[hidden] { display: none; }
+[data-testid="home-greeting"] { text-align: center; }
+[data-testid="home-greeting"] svg { width: 46px; height: 46px; color: var(--primary); }
+.home-greeting-title { font-size: 30px; font-weight: 500; margin: 10px 0 4px; }
+.home-sub { color: var(--muted-foreground); font-size: 15px; margin: 0; }
+
+/* ---------- 预览工具条（不属于皮肤） ---------- */
+.pv-toolbar { position: fixed; left: 10px; bottom: 10px; z-index: 2147483647; display: flex; gap: 6px; padding: 6px; border-radius: 10px; background: #000c; font: 12px/1 system-ui, "Microsoft YaHei UI", sans-serif; }
+.pv-toolbar button { color: #fff; background: #ffffff1f; border: 0; border-radius: 6px; padding: 7px 10px; }
+.pv-toolbar button[aria-pressed="true"] { background: #ff2d4b; }
+</style>
+</head>
+<body class="theme-standalone dark" data-agy-theme="dark">
+<div class="agy-shell">
+  <div class="titlebar">
+    <div data-testid="title-menu-bar">
+      <button class="agy-button" data-testid="title-menu-bar-item">Antigravity</button>
+      <button class="agy-button" data-testid="title-menu-bar-item">File</button>
+      <button class="agy-button" data-testid="title-menu-bar-item">Edit</button>
+      <button class="agy-button" data-testid="title-menu-bar-item">View</button>
+      <button class="agy-button" data-testid="title-menu-bar-item">Window</button>
+      <button class="agy-button" data-testid="title-menu-bar-item">Help</button>
+    </div>
+  </div>
+  <div class="layout">
+    <aside data-testid="sidebar-split">
+      <div data-testid="conversation-list-sidebar">
+        <button data-testid="new-conversation-button"><span>＋</span><span>New conversation</span></button>
+        <div data-testid="section-header">Projects</div>
+        <div data-testid="project-header">▾ verse-ink</div>
+        <a class="agy-sidebar-row" data-testid="conversation-row-sidebar" aria-current="page">美漫风皮肤设计 <span class="meta">now</span></a>
+        <a class="agy-sidebar-row" data-testid="conversation-row-sidebar">网点着色器调参 <span class="meta">2h</span></a>
+        <a class="agy-sidebar-row" data-testid="conversation-row-sidebar">Fix composer focus ring <span class="meta">1d</span></a>
+        <div data-testid="project-header">▸ web-studio</div>
+        <div data-testid="section-header">Recent</div>
+        <a class="agy-sidebar-row" data-testid="conversation-row-sidebar">Refactor CDP client</a>
+        <a class="agy-sidebar-row" data-testid="conversation-row-sidebar">Halftone export pipeline</a>
+        <a class="agy-sidebar-row" data-testid="conversation-row-sidebar">README 中文翻译</a>
+      </div>
+    </aside>
+
+    <main data-testid="main-content-body">
+      <div class="agy-toast"><span>✔</span> <span>Copied to clipboard</span></div>
+
+      <div data-testid="conversation-view" id="pv-conv">
+        <div data-testid="autoscroll-viewport">
+          <div class="thread">
+            <div class="turn-user">
+              <div class="agy-user-bubble" data-testid="user-message-bubble">把 Antigravity 的界面换成纵横宇宙那种美漫风格：网点、套色错位、粗墨线，再加点拟声词。</div>
+            </div>
+
+            <button data-testid="thinking-collapsible-trigger" aria-expanded="false"><span>Thought for 14s</span> <span aria-hidden="true">›</span></button>
+
+            <div data-testid="planner-response-text" class="md">
+              <h2>皮肤方案：Verse Ink</h2>
+              <p>整体思路是把每块界面当成一格<strong>漫画分镜</strong>：粗墨线描边、硬投影，再用<em>青 / 品红</em>两块色版的错位制造印刷感。详细对照见 <a href="#">设计稿</a>。</p>
+              <ul>
+                <li>背景：四角铺网点，中间阅读区保持干净</li>
+                <li>标题：黄色旁白框，配 <code>Bangers</code> 漫画字体</li>
+                <li>发送：按下时弹出 <code>THWIP!</code> 拟声词</li>
+              </ul>
+              <h3>注入方式</h3>
+<pre><code><span class="c">// 通过本机调试端口挂载样式表</span>
+<span class="k">const</span> sheet = <span class="k">new</span> <span class="f">CSSStyleSheet</span>();
+sheet.<span class="f">replaceSync</span>(css);
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+<span class="f">burst</span>(<span class="s">'THWIP!'</span>, { rotate: <span class="n">-8</span> });</code></pre>
+              <blockquote>与此同时，在另一个宇宙里，同一行代码正被另一个开发者写下……</blockquote>
+              <div class="markdown-alert markdown-alert-warning">
+                <p class="markdown-alert-title">Warning</p>
+                <p>启用调试端口后，本机其他程序也能连到 Antigravity，用完记得关闭。</p>
+              </div>
+              <table>
+                <thead><tr><th>元素</th><th>原生</th><th>皮肤</th></tr></thead>
+                <tbody>
+                  <tr><td>描边</td><td>1px 半透明</td><td>2.5px 墨线</td></tr>
+                  <tr><td>投影</td><td>柔和模糊</td><td>硬投影 + 套色错位</td></tr>
+                  <tr><td>字体</td><td>Google Sans</td><td>标题用 Bangers</td></tr>
+                </tbody>
+              </table>
+              <hr />
+              <p>已改动 3 个文件，可以打开预览看看效果。</p>
+            </div>
+
+            <div class="agy-card" data-testid="changed-files-card">
+              <div class="card-head">Files changed</div>
+              <div class="card-row"><span class="file">skin/verse-ink.css</span><span class="grow"></span><span class="plus">+612</span><span class="minus">−0</span></div>
+              <div class="card-row"><span class="file">skin/verse-ink-fx.js</span><span class="grow"></span><span class="plus">+188</span><span class="minus">−0</span></div>
+              <div class="card-row"><span class="file">verse-ink.mjs</span><span class="grow"></span><span class="plus">+330</span><span class="minus">−0</span></div>
+            </div>
+
+            <div data-testid="artifact-card">
+              <div class="art-icon">▤</div>
+              <div><div class="art-title">Implementation Plan</div><div class="art-sub">Artifact</div></div>
+            </div>
+
+            <div class="status-line"><span data-testid="status-loading-spinner"></span><span>Working...</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="agy-home" id="pv-home" hidden>
+        <div data-testid="home-greeting">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c.23 0 .43.16.49.38c.19.72.44 1.43.73 2.11c1.13 2.62 3.1 4.6 5.73 5.73c.68.29 1.39.54 2.11.73c.22.06.38.26.38.49s-.16.43-.38.49a15 15 0 0 0-2.11.73c-2.63 1.13-4.6 3.11-5.73 5.73c-.29.68-.54 1.39-.73 2.11a.5.5 0 0 1-.98 0a15 15 0 0 0-.73-2.11c-1.13-2.62-3.1-4.6-5.73-5.73a15 15 0 0 0-2.11-.73a.5.5 0 0 1 0-.98c.72-.19 1.43-.44 2.11-.73c2.63-1.13 4.6-3.11 5.73-5.73c.29-.68.54-1.39.73-2.11c.06-.22.26-.38.49-.38Z"/></svg>
+          <h1 class="home-greeting-title">Build new features</h1>
+          <p class="home-sub">Ask anything</p>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div data-testid="model-selector-panel" role="listbox" id="pv-menu" hidden>
+            <div role="option" data-highlighted>Gemini 3 Pro</div>
+            <div role="option">Gemini 3 Flash</div>
+            <div role="option">Claude Sonnet</div>
+          </div>
+          <div data-testid="agent-input-box">
+            <div class="editor-wrap">
+              <div class="editor" contenteditable="true" role="textbox"></div>
+              <span class="ph">Ask anything, @ to mention, / for actions</span>
+            </div>
+            <div data-testid="input-box-bottom-toolbar">
+              <button class="pill" data-testid="permissions-selector-trigger">Always Proceed</button>
+              <button class="pill" data-testid="model-selector-trigger" id="pv-model">Gemini 3 Pro ▾</button>
+              <span class="grow"></span>
+              <button data-testid="send-button" aria-label="Send" id="pv-send">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="pv-toolbar" role="toolbar" aria-label="预览控制">
+  <button id="t-skin" aria-pressed="true">皮肤：开</button>
+  <button id="t-zh" aria-pressed="true">中文：开</button>
+  <button id="t-theme" aria-pressed="false">浅色</button>
+  <button id="t-home" aria-pressed="false">首页</button>
+  <button id="t-menu" aria-pressed="false">菜单</button>
+  <button id="t-burst">THWIP 测试</button>
+</div>
+
+<script src="../skin/verse-ink-fx.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cssText = '', cjk = {}, dictText = '';
+  var skinOn = true, zhOn = true;
+
+  function installSkin() {
+    VerseInkInstall({
+      css: cssText, version: 'preview',
+      fontUrl: '../skin/fonts/Bangers-Regular.ttf',
+      cjkFontUrl: '../skin/fonts/VerseInkCJK.woff', cjkRange: cjk.unicodeRange || ''
+    });
+  }
+  function removeSkin() {
+    var s = window.__verseInk;
+    if (s && s.teardown) s.teardown();
+  }
+  // 和注入器一样：先放词库，再执行汉化引擎脚本
+  function startZh() {
+    if (window.__AGY_I18N_INITIALIZED__) return;
+    window.__AGY_I18N_DATA__ = JSON.parse(dictText);
+    window.__verseInkOwnsI18n = true;
+    var s = document.createElement('script');
+    s.src = '../skin/i18n/agy-i18n-runtime.js?run=' + Date.now();
+    s.onload = function () { window.__AGY_I18N_DATA__ = undefined; s.remove(); };
+    document.body.appendChild(s);
+  }
+
+  Promise.all([
+    fetch('../skin/verse-ink.css', { cache: 'no-store' }).then(function (r) { return r.text(); }),
+    fetch('../skin/fonts/VerseInkCJK.json', { cache: 'no-store' }).then(function (r) { return r.json(); }),
+    fetch('../skin/i18n/zh-CN.json', { cache: 'no-store' }).then(function (r) { return r.text(); })
+  ]).then(function (res) {
+    cssText = res[0]; cjk = res[1]; dictText = res[2];
+    var q = new URLSearchParams(location.search);
+    if (q.get('theme') === 'light') toggleTheme();
+    if (q.get('view') === 'home') toggleHome();
+    if (q.get('menu') === '1') toggleMenu();
+    if (q.get('zh') === 'off') zhOn = false; else startZh();
+    if (q.get('skin') === 'off') skinOn = false; else installSkin();
+    syncButtons();
+  });
+
+  function syncButtons() {
+    $('t-skin').textContent = skinOn ? '皮肤：开' : '皮肤：关';
+    $('t-skin').setAttribute('aria-pressed', String(skinOn));
+    $('t-zh').textContent = zhOn ? '中文：开' : '中文：关';
+    $('t-zh').setAttribute('aria-pressed', String(zhOn));
+  }
+  $('t-skin').onclick = function () {
+    skinOn = !skinOn;
+    if (skinOn) installSkin(); else removeSkin();
+    syncButtons();
+  };
+  $('t-zh').onclick = function () {
+    zhOn = !zhOn;
+    if (zhOn) startZh(); else VerseInkRemoveI18n();
+    syncButtons();
+  };
+
+  function toggleTheme() {
+    var light = !document.documentElement.classList.contains('pv-light');
+    document.documentElement.classList.toggle('pv-light', light);
+    document.body.classList.toggle('dark', !light);
+    document.body.classList.toggle('light', light);
+    document.body.setAttribute('data-agy-theme', light ? 'light' : 'dark');
+    $('t-theme').setAttribute('aria-pressed', String(light));
+  }
+  $('t-theme').onclick = toggleTheme;
+
+  function toggleHome() {
+    var home = $('pv-home').hidden;
+    $('pv-home').hidden = !home;
+    $('pv-conv').hidden = home;
+    $('pv-conv').style.display = home ? 'none' : '';
+    $('t-home').setAttribute('aria-pressed', String(home));
+  }
+  $('t-home').onclick = toggleHome;
+
+  function toggleMenu() {
+    var m = $('pv-menu');
+    m.hidden = !m.hidden;
+    $('t-menu').setAttribute('aria-pressed', String(!m.hidden));
+  }
+  $('t-menu').onclick = toggleMenu;
+  $('pv-model').onclick = toggleMenu;
+
+  $('t-burst').onclick = function () { $('pv-send').click(); };
+})();
+</script>
+</body>
+</html>
